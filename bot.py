@@ -60,7 +60,9 @@ def log(msg):
 def http_json(url, payload=None, headers=None):
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(url, data=data, method="POST" if data else "GET",
-                                 headers={"Content-Type": "application/json", **(headers or {})})
+                                 headers={"Content-Type": "application/json",
+                                          "User-Agent": "arunika-perp-desk/1.0",
+                                          **(headers or {})})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
 
