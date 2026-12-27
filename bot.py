@@ -8,7 +8,7 @@ trades small, diversified, and only with a confirmed hourly trend:
 
 - Universe: BTC/ETH/SOL/HYPE perpetuals (``<BASE>-PERP.HYPERLIQUID``),
   ``asset_class="crypto"`` on every order; no spot order is ever sent.
-- Signal: EMA(12) vs EMA(48) on Hyperliquid public 1h candles, confirmed by
+- Signal: EMA(12) vs EMA(48) on Coinbase public 1h candles, confirmed by
   24h return sign. Signal strength is tanh-scaled, so weak trends get small
   size and flat markets get (almost) none. Long and short both allowed.
 - Sizing: at most 6% of equity per symbol, 18% gross total, further scaled
@@ -93,14 +93,15 @@ def ema(values, span):
 
 
 def signal_and_vol(coin):
-    """Return (strength in [-1,1], hourly realized vol, last price)."""
-    now_ms = int(time.time() * 1000)
-    candles = http_json("https://api.hyperliquid.xyz/info", {
-        "type": "candleSnapshot",
-        "req": {"coin": coin, "interval": "1h",
-                "startTime": now_ms - 96 * 3600_000, "endTime": now_ms},
-    })
-    closes = [float(c["c"]) for c in candles if float(c["c"]) > 0]
+    """Return (strength in [-1,1], hourly realized vol, last price).
+
+    Prices come from Coinbase public 1h candles (predicted.gg serves no
+    quotes; the spot close tracks the perp mark closely for signal use).
+    Coinbase rows are [time, low, high, open, close, volume], newest first.
+    """
+    candles = http_json(
+        f"https://api.exchange.coinbase.com/products/{coin}-USD/candles?granularity=3600")
+    closes = [float(c[4]) for c in reversed(candles[:96]) if float(c[4]) > 0]
     if len(closes) < 50:
         return 0.0, 0.0, closes[-1] if closes else 0.0
     fast, slow = ema(closes, 12), ema(closes, 48)

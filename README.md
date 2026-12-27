@@ -17,7 +17,7 @@ trades small, diversified, and only with a confirmed trend:
 - **Universe:** BTC, ETH, SOL, HYPE perpetuals only
   (`<BASE>-PERP.HYPERLIQUID`, `asset_class="crypto"`); long and short.
   No spot order is ever sent, so out-of-class fills stay at zero.
-- **Signal:** EMA(12) vs EMA(48) on Hyperliquid public 1h candles,
+- **Signal:** EMA(12) vs EMA(48) on Coinbase public 1h candles,
   tanh-scaled by trend strength and cut hard when the 24h return disagrees.
   A dead zone around zero keeps the desk flat instead of paying fees to churn.
 - **Sizing:** at most 6% of equity per symbol and 18% gross, scaled down
